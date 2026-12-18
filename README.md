@@ -2,7 +2,6 @@
 
 [![Release](https://img.shields.io/github/v/release/jeonghyoan/youtube-audio-extractor)](https://github.com/jeonghyoan/youtube-audio-extractor/releases/latest)
 [![License](https://img.shields.io/github/license/jeonghyoan/youtube-audio-extractor)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 
 Extract audio from YouTube videos and playlists. Runs locally as a single Windows exe.
 
