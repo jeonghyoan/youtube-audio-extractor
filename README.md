@@ -1,7 +1,6 @@
 # YouTube Audio Extractor
 
 [![Release](https://img.shields.io/github/v/release/jeonghyoan/youtube-audio-extractor)](https://github.com/jeonghyoan/youtube-audio-extractor/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jeonghyoan/youtube-audio-extractor/total)](https://github.com/jeonghyoan/youtube-audio-extractor/releases)
 [![License](https://img.shields.io/github/license/jeonghyoan/youtube-audio-extractor)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
