@@ -8,6 +8,11 @@
 
 Extract audio from YouTube videos and playlists. Runs locally as a single Windows exe.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="Screenshot">
+</picture>
+
 ## Download
 
 Get `YouTubeAudioExtractor.exe` from [Releases](https://github.com/jeonghyoan/youtube-audio-extractor/releases/latest) and run it. The exe is unsigned, so SmartScreen may warn on first launch.

@@ -49,6 +49,10 @@ PROG_TMPL = ("download:@@P %(progress.downloaded_bytes)s|%(progress.total_bytes)
 
 # ---------- output directory ----------
 def load_out() -> Path:
+    if os.environ.get("YTA_OUT"):  # override, e.g. for a portable setup
+        p = Path(os.environ["YTA_OUT"])
+        p.mkdir(parents=True, exist_ok=True)
+        return p
     try:
         p = Path(json.loads(CONFIG.read_text(encoding="utf-8"))["dir"])
         p.mkdir(parents=True, exist_ok=True)
@@ -312,7 +316,7 @@ def run_job(job: Job, url: str, fmt: str, playlist: bool, ids=None, lang=""):
 # ---------- page ----------
 PAGE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <title>YouTube Audio Extractor</title>
 <style>
 :root{
