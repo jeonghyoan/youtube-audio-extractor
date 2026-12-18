@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
-HOST, PORT = "127.0.0.1", 8765
+HOST, PORT = "127.0.0.1", int(os.environ.get("YTA_PORT", "8765"))
 FROZEN = getattr(sys, "frozen", False)  # running as a PyInstaller exe
 if FROZEN:
     # exe: settings and tools in %LOCALAPPDATA%\YTAudio, default output in Downloads\YouTube Audio
@@ -312,6 +312,7 @@ def run_job(job: Job, url: str, fmt: str, playlist: bool, ids=None, lang=""):
 # ---------- page ----------
 PAGE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <title>YouTube Audio Extractor</title>
 <style>
 :root{
@@ -320,12 +321,13 @@ PAGE = r"""<!doctype html><html lang="en"><meta charset="utf-8">
   --shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 32px rgba(15,15,30,.06);
   --accent:#ff3b30;--ok:#16a34a;--err:#e11d48;
   --blob1:rgba(255,94,58,.30);--blob2:rgba(124,92,255,.22);--blob3:rgba(56,189,248,.20)}
-@media(prefers-color-scheme:dark){:root{
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
   --bg:#09090b;--fg:#f4f4f5;--mute:#a1a1aa;--faint:#5b5b63;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.06);
   --glass:rgba(24,24,27,.45);--glass-hi:rgba(39,39,42,.6);--glass-line:rgba(255,255,255,.08);
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 32px rgba(0,0,0,.4);
   --ok:#4ade80;--err:#fb7185;
-  --blob1:rgba(255,94,58,.18);--blob2:rgba(124,92,255,.18);--blob3:rgba(56,189,248,.12)}}
+  --blob1:rgba(255,94,58,.18);--blob2:rgba(124,92,255,.18);--blob3:rgba(56,189,248,.12)}
 *{box-sizing:border-box;margin:0}
 html{-webkit-font-smoothing:antialiased}
 body,button,input,code{font-family:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-feature-settings:'tnum' 1,'cv11' 1}
@@ -338,8 +340,8 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 button{font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .glass{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
-.layout{display:grid;grid-template-columns:minmax(0,560px) 200px;gap:40px;max-width:800px;margin:0 auto}
-@media(max-width:860px){.layout{grid-template-columns:1fr;max-width:560px;gap:32px}}
+.layout{display:grid;grid-template-columns:minmax(0,560px) 200px;gap:40px;max-width:800px;margin:0 auto;zoom:1.15}
+@media(max-width:980px){.layout{grid-template-columns:1fr;max-width:560px;gap:32px}}
 
 /* header */
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}
@@ -348,6 +350,12 @@ button{font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .quit{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--err);padding:7px 14px 7px 11px;border-radius:99px;
   background:color-mix(in srgb,var(--err) 10%,transparent);border:1px solid color-mix(in srgb,var(--err) 35%,transparent);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:background .15s,color .15s,box-shadow .15s}
+.acts{display:flex;align-items:center;gap:8px}
+.theme{width:32px;height:32px;border-radius:99px;display:grid;place-items:center;color:var(--mute);transition:color .15s}
+.theme:hover{color:var(--fg)}
+.theme svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun,[data-theme=dark] .theme .moon{display:none}
+[data-theme=dark] .theme .sun{display:block}
 .quit svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .quit:hover{background:var(--err);color:#fff;box-shadow:0 4px 16px color-mix(in srgb,var(--err) 45%,transparent)}
 h1{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
@@ -420,7 +428,7 @@ h1{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
 
 /* recent */
 aside{margin-top:158px;padding:14px 16px;border-radius:14px;align-self:start}
-@media(max-width:860px){aside{margin-top:0}}
+@media(max-width:980px){aside{margin-top:0}}
 .ah{display:flex;justify-content:space-between;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 .recent{-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 .recent a{display:block;font-size:12px;color:var(--mute);text-decoration:none;padding:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
@@ -432,7 +440,10 @@ aside{margin-top:158px;padding:14px 16px;border-radius:14px;align-self:start}
 <main>
 <div class="top">
   <div class="brand"><i></i>Audio Extractor</div>
-  <button class="quit" id="quit" title="Stop the app"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Quit</button>
+  <div class="acts">
+    <button class="theme glass" id="theme" title="Toggle dark mode"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="quit" id="quit" title="Stop the app"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Quit</button>
+  </div>
 </div>
 <h1>Extract audio from YouTube</h1>
 <p class="sub">Videos or whole playlists, saved locally.</p>
@@ -563,6 +574,7 @@ $('#go').onclick=async()=>{
   poll();
 };
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t)};
 $('#quit').onclick=async()=>{if(!confirm('Quit the app? Running downloads will stop.'))return;await post('/api/quit');document.body.innerHTML='<p style="text-align:center;margin-top:30vh;color:#888">The app has stopped. You can close this tab.</p>'};
 refresh();
 </script></html>"""
