@@ -1,45 +1,35 @@
-# youtube-audio-extractor
+# YouTube Audio Extractor
 
-A small local web app for extracting audio from YouTube videos and playlists. Windows, single exe, runs entirely on your machine.
+[![Release](https://img.shields.io/github/v/release/jeonghyoan/youtube-audio-extractor)](https://github.com/jeonghyoan/youtube-audio-extractor/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jeonghyoan/youtube-audio-extractor/total)](https://github.com/jeonghyoan/youtube-audio-extractor/releases)
+[![License](https://img.shields.io/github/license/jeonghyoan/youtube-audio-extractor)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+
+Extract audio from YouTube videos and playlists. Runs locally as a single Windows exe.
+
+## Download
+
+Get `YouTubeAudioExtractor.exe` from [Releases](https://github.com/jeonghyoan/youtube-audio-extractor/releases/latest) and run it. The exe is unsigned, so SmartScreen may warn on first launch.
 
 ## Features
 
-- M4A, MP3, Opus, WAV output (M4A/Opus are saved without re-encoding)
-- Playlists: download all or pick specific videos
-- 4 parallel downloads, skips files that already exist
-- Progress, ETA and speed while downloading
-- Retries transient errors (e.g. HTTP 403)
-- Updates the bundled yt-dlp on startup
+- M4A, MP3, Opus and WAV output
+- Whole playlists or selected videos, 4 downloads in parallel
+- Live progress with ETA
+- Bundled yt-dlp updates itself on startup
 
-## Usage
+## Build from source
 
-Download `YouTubeAudioExtractor.exe` from [Releases](../../releases) and run it. It opens `http://127.0.0.1:8765` in your browser.
-
-Files are saved to `Downloads\YouTube Audio` by default; this can be changed in the app. Settings and the bundled tools live in `%LOCALAPPDATA%\YTAudio`.
-
-The exe is unsigned, so SmartScreen may warn on first launch (More info → Run anyway).
-
-## Running from source
-
-Requires Python 3.10+ and `yt-dlp`, `ffmpeg`, `ffprobe` and `deno` on PATH. No Python dependencies.
+Requires Python 3.10+ and `yt-dlp`, `ffmpeg`, `ffprobe`, `deno` on PATH.
 
 ```
-python app.py
+python app.py                              # run
+pip install pyinstaller pillow && python build.py   # build exe
 ```
-
-## Building
-
-```
-pip install pyinstaller pillow
-python build.py
-```
-
-Bundles the tools found on PATH into `dist\YouTubeAudioExtractor.exe`.
-
-## Notes
-
-The server only listens on localhost. You are responsible for complying with YouTube's Terms of Service and copyright law.
 
 ## License
 
-MIT. The exe bundles FFmpeg (GPLv3), yt-dlp (Unlicense) and Deno (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). The exe bundles FFmpeg (GPLv3), yt-dlp and Deno; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Respect YouTube's Terms of Service and copyright.
